@@ -31,12 +31,15 @@ export default function FilterVideo({
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
+    // No rootMargin: see the same comment in LoopVideo. A 300px prefetch margin loads a clip before
+    // it is actually on screen, which costs nothing far below the fold but starts counting as
+    // "offscreen media loaded at page load" once a shorter page puts a card just past the fold.
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) setNear(true);
         setInView(entry.intersectionRatio >= 0.5);
       },
-      { rootMargin: "300px", threshold: [0, 0.5] }
+      { threshold: [0, 0.5] }
     );
     observer.observe(el);
     return () => observer.disconnect();

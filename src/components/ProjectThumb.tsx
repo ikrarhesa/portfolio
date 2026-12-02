@@ -2,8 +2,14 @@ import type { Mission } from "../constants/missions";
 import LoopVideo from "./LoopVideo";
 import { fill, useContent } from "../i18n";
 
-/** Three looping phone clips, staggered, for projects that have AR/video footage */
-function ClipCollage({ mission, className }: { mission: Mission; className: string }) {
+/**
+ * Three looping phone clips, staggered, for projects that have AR/video footage.
+ * `video=false` swaps every clip for its still poster: no fetch, no autoplay, no looping decode.
+ * Used for the one instance of this card that sits above the fold, in the hero — there, "near the
+ * viewport" (LoopVideo's own lazy-load trigger) is true from the first paint, so without this the
+ * three clips would download and autoplay immediately instead of only once scrolled near.
+ */
+function ClipCollage({ mission, className, video = true }: { mission: Mission; className: string; video?: boolean }) {
   const t = useContent();
   const clips = mission.cover ?? [];
   return (
@@ -27,7 +33,11 @@ function ClipCollage({ mission, className }: { mission: Mission; className: stri
               center ? "h-[88%] z-10 shadow-[0_0_40px_rgba(217,70,239,0.35)]" : "h-[72%] opacity-90",
             ].join(" ")}
           >
-            <LoopVideo src={clip.video} poster={clip.poster} className="h-full w-full object-cover" />
+            {video ? (
+              <LoopVideo src={clip.video} poster={clip.poster} className="h-full w-full object-cover" />
+            ) : (
+              <img src={clip.poster} alt="" loading="lazy" className="h-full w-full object-cover" />
+            )}
           </div>
         );
       })}
@@ -35,9 +45,18 @@ function ClipCollage({ mission, className }: { mission: Mission; className: stri
   );
 }
 
-export default function ProjectThumb({ mission, className = "" }: { mission: Mission; className?: string }) {
+export default function ProjectThumb({
+  mission,
+  className = "",
+  video = true,
+}: {
+  mission: Mission;
+  className?: string;
+  /** false renders the cover's still posters instead of its looping clips; see ClipCollage above */
+  video?: boolean;
+}) {
   const t = useContent();
-  if (mission.cover?.length) return <ClipCollage mission={mission} className={className} />;
+  if (mission.cover?.length) return <ClipCollage mission={mission} className={className} video={video} />;
   if (mission.image) {
     const contain = mission.imageFit === "contain";
     return (

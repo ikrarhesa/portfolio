@@ -12,12 +12,16 @@ export default function LoopVideo({ src, poster, className = "" }: { src: string
   useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
+    // No rootMargin: a clip only starts downloading once it actually intersects the viewport, not
+    // 300px ahead of it. That head start used to cost nothing when these cards sat well below the
+    // fold; now that the hero and work section are shorter, a card can land just past the fold at
+    // load, and a 300px buffer reached straight past "below the fold" into "load it anyway".
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) setNear(true);
         setInView(entry.intersectionRatio >= 0.4);
       },
-      { rootMargin: "300px", threshold: [0, 0.4] }
+      { threshold: [0, 0.4] }
     );
     observer.observe(el);
     return () => observer.disconnect();

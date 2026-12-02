@@ -3,7 +3,16 @@ import { projectHref, type Mission } from "../constants/missions";
 import ProjectThumb from "./ProjectThumb";
 import { useContent } from "../i18n";
 
-export default function MissionCard({ mission, featured }: { mission: Mission; featured: boolean }) {
+export default function MissionCard({
+  mission,
+  featured,
+  autoplayCover = true,
+}: {
+  mission: Mission;
+  featured: boolean;
+  /** false shows the cover's still posters instead of its looping clips — see ProjectThumb */
+  autoplayCover?: boolean;
+}) {
   const t = useContent();
   const cardRef = useRef<HTMLElement>(null);
 
@@ -40,6 +49,7 @@ export default function MissionCard({ mission, featured }: { mission: Mission; f
       >
         <ProjectThumb
           mission={mission}
+          video={autoplayCover}
           className={[
             "tilt-layer-thumb w-full border-b border-white/10 aspect-video rounded-t-2xl",
             featured ? "md:h-full md:border-b-0 md:border-r md:rounded-tr-none md:rounded-l-2xl" : "",

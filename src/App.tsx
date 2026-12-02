@@ -190,8 +190,11 @@ function App({ initialPath }: { initialPath?: string }) {
             and the case studies stay on the first screen. */}
         <section>
           {/* Deliberately shorter than one screen: the work comes first, so the stats row and the
-              case studies below it are reachable on the first scroll rather than a screen down. */}
-          <div className="grid min-h-[28rem] items-center gap-10 py-6 md:min-h-[calc(62svh-4rem)] lg:grid-cols-[1.2fr_0.8fr] lg:gap-14">
+              case studies below it are reachable on the first scroll rather than a screen down.
+              items-start, not items-center: the card is taller than the text column (its own cover
+              image plus title and summary), and centering a shorter column against a taller one left
+              dead space floating above and below the headline instead of both starting level. */}
+          <div className="grid min-h-[28rem] items-start gap-10 py-6 md:min-h-[calc(62svh-4rem)] lg:grid-cols-[1.2fr_0.8fr] lg:gap-14">
             <div>
               <div className="rise" style={delay(0)}>
                 <Label>{t.home.hero.label}</Label>
@@ -231,9 +234,12 @@ function App({ initialPath }: { initialPath?: string }) {
               </div>
             </div>
 
-            {/* The strongest case study, not a decoration: the first thing beside the headline is work */}
+            {/* The strongest case study, not a decoration: the first thing beside the headline is work.
+                autoplayCover=false: this card is in the first viewport, so "near the screen" (the cover
+                clips' own lazy-load trigger) is true immediately on load, not just once scrolled near —
+                without this, three looping videos would download and play before the page even paints. */}
             <div className="rise" style={delay(300)}>
-              <MissionCard mission={featuredMission} featured={false} />
+              <MissionCard mission={featuredMission} featured={false} autoplayCover={false} />
             </div>
           </div>
 
